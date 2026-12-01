@@ -14,7 +14,7 @@ if ($LASTEXITCODE -ne 0) { throw "Jar --version failed" }
 
 Write-Host "==> [3/4] legacy identifier scan"
 $patterns = @("com.paicli", "paicli_", "~/.paicli", " paicli ")
-$roots = @("src", "README.md", "pom.xml", ".env.example")
+$roots = @("src", "site", "scripts", "README.md", "pom.xml", ".env.example")
 $hits = @()
 foreach ($root in $roots) {
     if (-not (Test-Path $root)) { continue }
@@ -24,7 +24,7 @@ foreach ($root in $roots) {
         @(Get-Item $root)
     }
     foreach ($file in $files) {
-        if ($file.FullName -match "SourceQualityScanTest\.java$") { continue }
+        if ($file.FullName -match "SourceQualityScanTest\.java$|release-check\.(ps1|sh)$|[\\/]node_modules[\\/]|[\\/]dist[\\/]") { continue }
         $content = (Get-Content $file.FullName -Raw).ToLower()
         foreach ($p in $patterns) {
             if ($content.Contains($p)) {
@@ -39,7 +39,7 @@ if ($hits.Count -gt 0) {
 }
 
 Write-Host "==> [4/4] secret leak scan in git history"
-$secretHits = git log -p --all 2>$null | Select-String -Pattern "sk-[a-zA-Z0-9]{20,}|Bearer [a-zA-Z0-9._-]{20,}" -SimpleMatch
+$secretHits = git log -p --all 2>$null | Select-String -Pattern "sk-[a-zA-Z0-9]{20,}|Bearer [a-zA-Z0-9._-]{20,}"
 if ($secretHits) {
     Write-Host $secretHits
     throw "Possible secret in git history"

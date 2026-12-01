@@ -12,7 +12,7 @@ java -jar "$jar" --version >/dev/null
 
 echo "==> [3/4] legacy identifier scan"
 patterns=("com.paicli" "paicli_" "~/.paicli" " paicli ")
-roots=(src README.md pom.xml .env.example)
+roots=(src site scripts README.md pom.xml .env.example)
 hits=0
 for root in "${roots[@]}"; do
   [[ -e "$root" ]] || continue
@@ -22,7 +22,7 @@ for root in "${roots[@]}"; do
     files=("$root")
   fi
   for file in "${files[@]}"; do
-    [[ "$file" == *SourceQualityScanTest.java ]] && continue
+    [[ "$file" == *SourceQualityScanTest.java || "$file" == *release-check.ps1 || "$file" == *release-check.sh || "$file" == *node_modules* || "$file" == *dist* ]] && continue
     content=$(tr '[:upper:]' '[:lower:]' < "$file")
     for p in "${patterns[@]}"; do
       if [[ "$content" == *"$p"* ]]; then
