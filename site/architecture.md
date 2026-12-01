@@ -61,7 +61,7 @@ graph TD
 | Agent 层 | `agent`、`agent/concurrent`、`agent/orchestration` | ReAct 循环与预算控制；任务状态机、执行器、取消令牌与作用域；编排门面、worker 池、reviewer、结果聚合 |
 | LLM 层 | `llm` | 多模型抽象与 SSE 流式客户端，`OpenAiCompatibleClient` 作为模板基类 |
 | 工具与协议层 | `tool`、`web`、`memory` | 工具框架与内置工具、代码检索引擎；联网搜索 Provider；对话记忆、Token 预算、历史压缩 |
-| 存储层 | 单 SQLite | 审计日志与长期记忆共用一个库，WAL 模式支撑崩溃恢复 |
+| 存储层 | 单 SQLite | 审计日志与长期记忆共用一个库，启用 WAL 模式提升并发读写与崩溃后库文件一致性 |
 | 公共层 | `common` | 配置、环境变量、安全围栏（路径沙箱 / 命令黑名单）、统一异常 |
 
 ## 源码目录

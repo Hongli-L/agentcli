@@ -90,4 +90,4 @@ mvn compile
 mvn test -DskipTests=false -DforkCount=0
 ```
 
-当前测试规模：**614 个单元测试用例**。
+当前测试规模：**683 个单元测试用例**（确定性门禁执行 666 项，排除 17 个环境依赖用例）。

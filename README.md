@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/Hongli-L/agentcli/actions/workflows/ci.yml/badge.svg)](https://github.com/Hongli-L/agentcli/actions/workflows/ci.yml)
 
-基于 **ReAct** 模式的轻量级命令行 AI Agent。纯 Java 单机应用，无数据库与中间件依赖，聚焦后端架构设计、并发编程与工程化交付。
+基于 **ReAct** 模式的轻量级命令行 AI Agent。纯 Java 单机应用，单机嵌入式 SQLite，无外部服务依赖，聚焦后端架构设计、并发编程与工程化交付。
 
 ## 核心能力
 
 | 模块 | 说明 |
 |------|------|
-| ReAct 调度 | Thought → Action（工具调用）→ Observation 循环，带轮数 / Token / 死循环预算兜底 |
+| ReAct 调度 | Thought → Action（工具调用）→ Observation 循环，带轮数 / 可配置 Token 预算 / 死循环检测兜底 |
 | 工具框架 | 可扩展 `Tool` 接口 + `ToolRegistry` 注册表，内置文件 / 命令 / 代码检索 / 联网搜索 |
 | 并行工具 | 同一轮多个 `tool_call` 线程池并发执行（上限 4），批次超时 90s，结果按序回灌 |
 | 多模型抽象 | `LlmClient` 统一接口 + `OpenAiCompatibleClient` 模板基类，支持 GLM / DeepSeek / 通用 OpenAI 兼容网关 |
@@ -93,7 +93,7 @@ java -jar target/agentcli-1.0.0.jar --provider deepseek -C /path/to/project
 | `OPENAI_API_KEY` | 通用 OpenAI 兼容网关 Key |
 | `OPENAI_BASE_URL` / `OPENAI_MODEL` | 自定义兼容网关地址与模型 |
 | `SERPAPI_KEY` / `SEARXNG_URL` | 联网搜索 Provider |
-| `AGENTCLI_MEMORY_DIR` | 长期记忆存储目录（默认 `~/.agentcli/memory/`） |
+| `AGENTCLI_MEMORY_DIR` | 长期记忆数据库与旧 JSON 文件目录（默认 `~/.agentcli/memory/`；设置后 SQLite 库为 `$AGENTCLI_MEMORY_DIR/agentcli.db`） |
 | `AGENTCLI_LOG_LEVEL` / `AGENTCLI_LOG_DIR` | 日志级别与目录 |
 
 完整示例见 [`.env.example`](.env.example)。
@@ -159,7 +159,7 @@ mvn clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspInt
 ./scripts/release-check.sh     # Linux / macOS
 ```
 
-阶段一基线（`HEAD bc87777471cc5a14bf737afd9d5cf4fa8fd776bd`，`v0.26.0`）：源码有 112 个测试类、682 个 `@Test`；Surefire 确定性门禁实际执行 666 项，全部通过，失败 0、错误 0、跳过 0；另外排除 16 个依赖本机 LSP 环境或真实 embedding API 的 `@Test`。数字以 `target/surefire-reports/TEST-*.xml` 为准。
+测试基线（`v0.26.0`）：112 个测试类、683 个 `@Test`；确定性门禁执行 666 项，全部通过（失败 0、错误 0、跳过 0），排除 17 个依赖本机 LSP 环境或真实 embedding API 的用例。数字以 `target/surefire-reports/TEST-*.xml` 为准。
 
 ## 目录结构
 
