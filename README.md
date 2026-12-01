@@ -159,7 +159,7 @@ mvn clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspInt
 ./scripts/release-check.sh     # Linux / macOS
 ```
 
-测试基线（`v0.26.0`）：112 个测试类、683 个 `@Test`；确定性门禁执行 666 项，全部通过（失败 0、错误 0、跳过 0），排除 17 个依赖本机 LSP 环境或真实 embedding API 的用例。数字以 `target/surefire-reports/TEST-*.xml` 为准。
+测试基线（`v0.27.0`）：112 个测试类、683 个 `@Test`；确定性门禁执行 666 项，全部通过（失败 0、错误 0、跳过 0），排除 17 个依赖本机 LSP 环境或真实 embedding API 的用例。数字以 `target/surefire-reports/TEST-*.xml` 为准。
 
 ## 目录结构
 
