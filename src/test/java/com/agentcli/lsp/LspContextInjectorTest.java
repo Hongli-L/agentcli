@@ -65,7 +65,8 @@ class LspContextInjectorTest {
     Path tmp;
 
     private static String uriOf(Path file) {
-        return "file:///" + file.toAbsolutePath().toString().replace('\\', '/');
+        // 与 LspContextInjector.toUri 保持一致，兼容 Windows 与 Linux 的绝对路径格式
+        return file.toUri().toString();
     }
 
     private ToolExecutionResult writeResult(String path, String content) {
