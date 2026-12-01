@@ -93,7 +93,7 @@ java -jar target/agentcli-1.0.0.jar --provider deepseek -C /path/to/project
 | `OPENAI_API_KEY` | 通用 OpenAI 兼容网关 Key |
 | `OPENAI_BASE_URL` / `OPENAI_MODEL` | 自定义兼容网关地址与模型 |
 | `SERPAPI_KEY` / `SEARXNG_URL` | 联网搜索 Provider |
-| `AGENTCLI_MEMORY_DIR` | 长期记忆数据库与旧 JSON 文件目录（默认 `~/.agentcli/memory/`；设置后 SQLite 库为 `$AGENTCLI_MEMORY_DIR/agentcli.db`） |
+| `AGENTCLI_MEMORY_DIR` | 长期记忆目录。设置后 SQLite 库为 `$AGENTCLI_MEMORY_DIR/agentcli.db`，旧 JSON 文件也写入该目录；未设置时库为 `~/.agentcli/db/agentcli.db` |
 | `AGENTCLI_LOG_LEVEL` / `AGENTCLI_LOG_DIR` | 日志级别与目录 |
 
 完整示例见 [`.env.example`](.env.example)。
