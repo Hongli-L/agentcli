@@ -70,6 +70,8 @@ public class SqliteStore {
     private void ensureSchema() throws SQLException {
         try (Connection conn = connect();
              Statement st = conn.createStatement()) {
+            // WAL 模式提升并发读写，并降低进程异常退出后库文件损坏的概率
+            st.execute("PRAGMA journal_mode=WAL");
             st.execute("""
                 CREATE TABLE IF NOT EXISTS memory_entries (
                     id TEXT PRIMARY KEY,

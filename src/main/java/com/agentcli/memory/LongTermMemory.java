@@ -47,7 +47,15 @@ public class LongTermMemory {
     private final SqliteStore store;
 
     public LongTermMemory() {
-        this(openDefaultStore(), resolveStorageDir());
+        this(openStoreForConfiguredDir(), resolveStorageDir());
+    }
+
+    private static SqliteStore openStoreForConfiguredDir() {
+        String configured = EnvLoader.get("AGENTCLI_MEMORY_DIR");
+        if (configured != null && !configured.isBlank()) {
+            return openStore(new File(configured.trim()));
+        }
+        return openDefaultStore();
     }
 
     private static SqliteStore openDefaultStore() {
