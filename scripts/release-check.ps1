@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 Write-Host "==> [1/4] mvn clean package + tests"
-mvn -q clean package -DskipTests=false -DforkCount=0
+mvn -q clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspIntegrationTest,!LspServerManagerTest,!LspStdioTransportTest,!LspRealServerTest,!RagBenchTest"
 if ($LASTEXITCODE -ne 0) { throw "Build/test failed" }
 
 Write-Host "==> [2/4] jar smoke test"

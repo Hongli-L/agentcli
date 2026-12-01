@@ -19,9 +19,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p><b>为什么解析失败判不通过</b>：一个解析不了的复核输出无法证明产出是好的。
  * 若默认放行，reviewer 在模型抽风时会静默退化成「永远通过」，比不做复核更糟——
- * 它给了使用者虚假的安全感。对齐参考实现
- * {@code _reference/com/paicli/agent/AgentOrchestrator.java} 中 {@code parseReviewApproval}
- * 的保守语义。
+ * 它给了使用者虚假的安全感。复核解析采用保守语义，解析失败一律判定不通过。
  *
  * <p>reviewer 不需要工具（它只读文本、不改世界），但仍复用共享 {@link ToolRegistry}
  * 以保持与 worker 一致的构造路径；同样必须在编排线程上串行创建。

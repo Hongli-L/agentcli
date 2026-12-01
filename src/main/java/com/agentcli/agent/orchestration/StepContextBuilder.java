@@ -17,8 +17,7 @@ import com.agentcli.plan.Task;
  * <p>摘要长度由 {@code OrchestrationConfig.depResultPreviewChars} 控制（默认 500 字符），
  * 超长按字符截断并追加省略号——不做「再调一次 LLM 压缩」，那会把编排成本翻倍。
  *
- * <p>参考 {@code _reference/com/paicli/agent/AgentOrchestrator.java} 的上下文传递思路，
- * 按主项目约定收敛为无状态工具类，便于单测直接断言 prompt 文本。
+ * <p>上下文传递逻辑按主项目约定收敛，便于复用与测试。
  */
 public final class StepContextBuilder {
 

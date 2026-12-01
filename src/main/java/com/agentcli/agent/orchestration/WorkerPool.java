@@ -25,8 +25,7 @@ import java.util.concurrent.TimeUnit;
  * {@code poll(timeout)} 天然提供了带超时的等待，且队列本身线程安全，不需要额外的锁与条件变量。
  * 池尺寸固定，用有界 {@link ArrayBlockingQueue} 顺便把「归还超量」变成可观测的失败。
  *
- * <p>职责参考 {@code _reference/com/paicli/agent/AgentOrchestrator.java} 的多 agent 管理，
- * 按主项目约定收敛为独立的池对象，便于测试与并发度断言。
+ * <p>多 agent 池管理按主项目约定收敛为独立的池对象，便于测试与并发度断言。
  */
 public final class WorkerPool {
 

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "==> [1/4] mvn clean package + tests"
-mvn -q clean package -DskipTests=false -DforkCount=0
+mvn -q clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspIntegrationTest,!LspServerManagerTest,!LspStdioTransportTest,!LspRealServerTest,!RagBenchTest"
 
 echo "==> [2/4] jar smoke test"
 jar="target/agentcli-1.0.0.jar"

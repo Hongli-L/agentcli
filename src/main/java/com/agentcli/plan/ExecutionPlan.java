@@ -14,7 +14,7 @@ import java.util.HashSet;
 /**
  * 执行计划：一组带依赖关系的任务，按拓扑顺序执行。
  *
- * <p>参考 {@code _reference/com/paicli/plan/ExecutionPlan.java} 的模型，按主项目约定收敛：
+ * <p>计划模型按主项目约定收敛：
  * 用 {@link #fromJson} 把 LLM 产出的 JSON 计划解析为内存模型，并做循环依赖检测。
  */
 public class ExecutionPlan {

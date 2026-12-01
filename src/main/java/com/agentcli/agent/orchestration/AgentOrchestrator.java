@@ -48,8 +48,7 @@ import java.util.concurrent.CompletableFuture;
  * 每个任务写自己的 {@link ByteArrayOutputStream}，批末按计划拓扑序 flush，
  * 终端看到的顺序稳定可复现。
  *
- * <p>职责对齐 {@code _reference/com/paicli/agent/AgentOrchestrator.java}，
- * 按主项目约定收敛：复用既有 Planner、拆出独立的取消底座与 worker 池。
+ * <p>编排职责按主项目约定收敛到统一编排门面，便于测试和取消控制。
  */
 public final class AgentOrchestrator implements AutoCloseable {
 

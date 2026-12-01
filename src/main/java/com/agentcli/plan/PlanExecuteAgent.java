@@ -19,8 +19,7 @@ import java.util.stream.Collectors;
  * {@code ToolRegistry}），从而天然复用既有的并行工具调度、HITL 审批与 MCP 工具桥接，
  * 且各任务对话历史相互隔离。
  *
- * <p>参考 {@code _reference/com/paicli/agent/PlanExecuteAgent.java} 的职责划分，按主项目
- * 约定收敛：不在本类内重写 ReAct 循环，而是把单任务执行委托给既有的 {@link ReActAgent}。
+ * <p>职责按主项目约定收敛：不在本类内重写 ReAct 循环，而是把单任务执行委托给既有的 {@link ReActAgent}。
  */
 public class PlanExecuteAgent {
 

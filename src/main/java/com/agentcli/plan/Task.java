@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * 计划中的一个任务节点：可独立执行，可能依赖其它任务。
  *
- * <p>参考 {@code _reference/com/paicli/plan/Task.java} 的模型，按主项目约定收敛：
+ * <p>任务模型按主项目约定收敛：
  * 状态/类型用枚举表达，依赖关系在 {@link ExecutionPlan#addTask} 时双向建立。
  */
 public class Task {

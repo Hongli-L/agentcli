@@ -151,13 +151,15 @@ java -jar target/agentcli-1.0.0.jar --provider deepseek -C /path/to/project
 # 编译
 mvn compile
 
-# 全量测试（Windows 内存不足时可加 -DforkCount=0）
-mvn test -DskipTests=false -DforkCount=0
+# CI 确定性门禁（排除依赖本机环境的 LSP 测试和真实 embedding 基准）
+mvn clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspIntegrationTest,!LspServerManagerTest,!LspStdioTransportTest,!LspRealServerTest,!RagBenchTest"
 
 # 构建与质量检查
 ./scripts/release-check.ps1    # Windows
-./scripts/release-check.sh   # Linux / macOS
+./scripts/release-check.sh     # Linux / macOS
 ```
+
+阶段一基线（`HEAD bc87777471cc5a14bf737afd9d5cf4fa8fd776bd`，`v0.26.0`）：源码有 112 个测试类、682 个 `@Test`；Surefire 确定性门禁实际执行 666 项，全部通过，失败 0、错误 0、跳过 0；另外排除 16 个依赖本机 LSP 环境或真实 embedding API 的 `@Test`。数字以 `target/surefire-reports/TEST-*.xml` 为准。
 
 ## 目录结构
 

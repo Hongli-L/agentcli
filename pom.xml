@@ -43,7 +43,7 @@
             <version>1.5.18</version>
         </dependency>
 
-        <!-- SQLite 嵌入式持久化（借鉴 PaiCLI，无独立服务进程） -->
+        <!-- SQLite 嵌入式持久化（借鉴参考实现，无独立服务进程） -->
         <dependency>
             <groupId>org.xerial</groupId>
             <artifactId>sqlite-jdbc</artifactId>

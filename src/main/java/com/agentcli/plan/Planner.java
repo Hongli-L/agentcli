@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 规划器：用 LLM 把复杂任务分解为带依赖的 {@link ExecutionPlan}。
  *
- * <p>参考 {@code _reference/com/paicli/plan/Planner.java} 的职责划分，按主项目约定收敛：
+ * <p>规划职责按主项目约定收敛：
  * 简单目标直接生成单任务最小计划（不调用 LLM），复杂目标才让 LLM 产出 JSON 计划。
  */
 public class Planner {

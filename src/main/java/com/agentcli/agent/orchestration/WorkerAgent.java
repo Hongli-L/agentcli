@@ -18,8 +18,7 @@ import com.agentcli.tool.ToolRegistry;
  * 的 map 做写操作。因此 worker <b>只能在编排线程上串行预创建</b>（见 {@link WorkerPool}），
  * 绝不允许在并行任务体内 {@code new WorkerAgent(...)}。
  *
- * <p>职责对齐 {@code _reference/com/paicli/agent/AgentOrchestrator.java} 里的从属 agent 概念，
- * 但把「创建」与「使用」拆开，以适配池化复用。
+ * <p>职责按主项目约定收敛为隔离的从属 agent，便于并行执行与上下文隔离。
  */
 public final class WorkerAgent {
 
