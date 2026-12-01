@@ -193,7 +193,6 @@ public final class Launcher {
         out.println("  --provider NAME       指定模型 provider (glm/deepseek/openai)");
         out.println("  --project, -C DIR     指定项目根目录（工具沙箱范围）");
         out.println("  --hitl                启动时开启人工审批模式");
-        out.println("  --mcp                 启动时自动加载并连接 MCP 服务器");
         out.println("  --lsp                 启动 LSP 诊断集成（可用 /lsp start 拉起语言服务器）");
         out.println();
         out.println("不带参数启动时进入交互式 REPL。");
