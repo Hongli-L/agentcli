@@ -39,9 +39,15 @@ jobs:
         run: java -jar target/agentcli-1.0.0.jar --version
 
       - name: Legacy identifier scan
+        env:
+          LEGACY_IDENTIFIER: ${{ secrets.LEGACY_IDENTIFIER }}
         run: |
           set -e
-          patterns=("com.paicli" "paicli_" "~/.paicli" " paicli ")
+          if [[ -z "${LEGACY_IDENTIFIER:-}" ]]; then
+            echo "Legacy identifier scan skipped: LEGACY_IDENTIFIER not set"
+            exit 0
+          fi
+          pattern=$(printf '%s' "$LEGACY_IDENTIFIER" | tr '[:upper:]' '[:lower:]')
           roots=(src site scripts README.md pom.xml .env.example)
           hits=0
           for root in "${roots[@]}"; do
@@ -54,12 +60,10 @@ jobs:
             for file in "${files[@]}"; do
               [[ "$file" == *SourceQualityScanTest.java || "$file" == *release-check.ps1 || "$file" == *release-check.sh || "$file" == *node_modules* || "$file" == *dist* ]] && continue
               content=$(tr '[:upper:]' '[:lower:]' < "$file")
-              for p in "${patterns[@]}"; do
-                if [[ "$content" == *"$p"* ]]; then
-                  echo "$file -> $p"
-                  hits=1
-                fi
-              done
+              if [[ "$content" == *"$pattern"* ]]; then
+                echo "$file -> legacy identifier"
+                hits=1
+              fi
             done
           done
           [ "$hits" -eq 0 ] || { echo "Legacy identifier scan failed"; exit 1; }

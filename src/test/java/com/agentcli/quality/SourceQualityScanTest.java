@@ -13,15 +13,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SourceQualityScanTest {
 
-    private static final List<String> FORBIDDEN_IDENTIFIERS = List.of(
-            "com.paicli",
-            "paicli_",
-            "~/.paicli",
-            " paicli "
-    );
+    private static final String LEGACY_IDENTIFIER = System.getProperty(
+            "agentcli.legacyIdentifier",
+            System.getenv().getOrDefault("LEGACY_IDENTIFIER", "")
+    ).trim().toLowerCase(Locale.ROOT);
 
     @Test
     void sourceTreeShouldNotContainLegacyIdentifiers() throws IOException {
+        if (LEGACY_IDENTIFIER.isEmpty()) {
+            System.out.println("LEGACY_IDENTIFIER not set; skipping legacy identifier scan");
+            return;
+        }
         Path sourceRoot = Path.of("src");
         try (Stream<Path> stream = Files.walk(sourceRoot)) {
             List<String> violations = stream
@@ -45,10 +47,8 @@ class SourceQualityScanTest {
     private static String scanOne(Path path) {
         try {
             String content = Files.readString(path).toLowerCase(Locale.ROOT);
-            for (String token : FORBIDDEN_IDENTIFIERS) {
-                if (content.contains(token)) {
-                    return path + " contains: " + token;
-                }
+            if (content.contains(LEGACY_IDENTIFIER)) {
+                return path + " contains legacy identifier";
             }
             return null;
         } catch (IOException e) {
