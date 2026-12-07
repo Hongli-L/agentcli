@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CliArgsTest {
@@ -43,5 +44,12 @@ class CliArgsTest {
     void parsesMcpFlag() {
         assertFalse(CliArgs.parse(new String[]{}).mcp);
         assertTrue(CliArgs.parse(new String[]{"--mcp"}).mcp);
+    }
+
+    @Test
+    void rejectsUnknownOption() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> CliArgs.parse(new String[]{"--unknown-flag"}));
+        assertTrue(error.getMessage().contains("--unknown-flag"), error.getMessage());
     }
 }

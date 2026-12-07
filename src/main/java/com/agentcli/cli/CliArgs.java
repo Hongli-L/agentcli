@@ -64,7 +64,9 @@ final class CliArgs {
                     projectPath = readValue(args, ++i, arg);
                 } else if ("--no-color".equals(arg)) {
                     noColor = true;
-                } else if (!arg.startsWith("-")) {
+                } else if (arg.startsWith("-")) {
+                    throw new IllegalArgumentException("未知参数: " + arg);
+                } else {
                     prompt = joinPromptTail(args, i);
                     break;
                 }
