@@ -19,6 +19,7 @@
 | 并发任务底座 | `AgentTask` CAS 状态机（PENDING→RUNNING→{DONE\|FAILED\|CANCELLED\|TIMEOUT}）+ 固定线程池 + 单任务/全局双层超时 + `finally` 资源回收 |
 | 三层协作式取消 | ① 协作轮询取消标志 ② `Future.cancel(true)` 线程中断 ③ HTTP 句柄级 `Call.cancel()`，父子令牌级联，`/cancel` 一键收手 |
 | 多 Agent 编排 | planner 拆解依赖 DAG → 多 worker 并行执行（上下文相互隔离）→ reviewer 一次复核 → 结果聚合，部分失败降级不丢已有产出 |
+| MCP 接入 | 读取 `~/.agentcli/mcp.json` 与项目 `.agentcli/mcp.json`；`--mcp` 启动 stdio / HTTP server，工具自动注册进 `ToolRegistry` |
 
 > **关于多 Agent 编排的口径**：这不是首创设计。多 Agent 编排（planner/worker/reviewer）与协作式取消
 > 是业界已有的通行做法，本项目参考实现中亦有等价类。本版的工程增量在于：worker **串行预创建后池化**
@@ -82,6 +83,9 @@ java -jar target/agentcli-1.0.0.jar -p "列出当前目录下的 Java 文件"
 
 # 指定 provider 与项目根目录
 java -jar target/agentcli-1.0.0.jar --provider deepseek -C /path/to/project
+
+# 加载并启动 MCP server
+java -jar target/agentcli-1.0.0.jar --mcp
 ```
 
 ## 配置说明
@@ -115,11 +119,33 @@ java -jar target/agentcli-1.0.0.jar --provider deepseek -C /path/to/project
 | `/team <目标>` | 多 Agent 并行协作完成目标并复核结果（各 worker 历史隔离） |
 | `/tasks` | 查看最近一轮编排的任务快照（状态 / 角色 / 耗时 / 错误摘要） |
 | `/cancel [任务ID]` | 取消全部 / 指定编排任务（三层取消同时下手） |
+| `/mcp [status\|logs <名称>]` | 查看 MCP server 状态或 stderr 日志 |
 | `/exit` | 退出 |
 
 > `/plan` 与 `/team` 共用同一个 `Planner` 做任务拆解，区别只在执行阶段：`/plan` 由**单个** Agent
 > 顺序跑完全部子任务、上下文连续；`/team` 把子任务分发给**多个隔离的 worker** 并行跑、末尾统一复核。
 > 子任务彼此独立时 `/team` 更快，需要连续上下文推理时 `/plan` 更稳。
+
+## MCP 服务器接入
+
+在 `~/.agentcli/mcp.json`（全局）或 `<项目>/.agentcli/mcp.json`（项目级，同名覆盖全局）中配置 server：
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/project"]
+    }
+  }
+}
+```
+
+用 `--mcp` 启动后，server 暴露的 tool / resource / prompt 会自动注册到工具表，可直接让模型调用；
+`/mcp status` 查看连接状态与工具数量，`/mcp logs <名称>` 查看 stderr。
+
+降级行为：不传 `--mcp` 时不读取配置、不启动任何 server；配置解析失败只打印一行提示并继续进入 REPL；
+单个 server 启动失败标记为 `error` 并记录原因，不影响其他 server 与会话本身。
 
 ## 内置工具
 
@@ -159,7 +185,7 @@ mvn clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspInt
 ./scripts/release-check.sh     # Linux / macOS
 ```
 
-测试基线（`v0.27.0`）：112 个测试类、683 个 `@Test`；确定性门禁执行 666 项，全部通过（失败 0、错误 0、跳过 0），排除 17 个依赖本机 LSP 环境或真实 embedding API 的用例。数字以 `target/surefire-reports/TEST-*.xml` 为准。
+测试基线（当前 HEAD）：112 个测试类、687 个 `@Test`；确定性门禁执行 670 项，全部通过（失败 0、错误 0、跳过 0），排除 17 个依赖本机 LSP 环境或真实 embedding API 的用例。数字以 `target/surefire-reports/TEST-*.xml` 为准。
 
 ## 目录结构
 
@@ -170,6 +196,7 @@ src/main/java/com/agentcli/
 │   ├── concurrent/     任务状态机、执行器、取消令牌与作用域
 │   └── orchestration/  编排门面、worker 池、reviewer、结果聚合
 ├── llm/        多模型抽象与 SSE 客户端
+├── mcp/        MCP 客户端、stdio/HTTP 传输、配置与工具桥接
 ├── tool/       工具框架、内置工具、代码搜索引擎
 ├── web/        联网搜索 Provider
 ├── memory/     对话记忆、Token 预算、历史压缩

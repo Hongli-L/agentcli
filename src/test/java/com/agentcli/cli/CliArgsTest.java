@@ -38,4 +38,10 @@ class CliArgsTest {
         assertEquals("/tmp/proj", args.projectPath);
         assertNull(args.prompt);
     }
+
+    @Test
+    void parsesMcpFlag() {
+        assertFalse(CliArgs.parse(new String[]{}).mcp);
+        assertTrue(CliArgs.parse(new String[]{"--mcp"}).mcp);
+    }
 }

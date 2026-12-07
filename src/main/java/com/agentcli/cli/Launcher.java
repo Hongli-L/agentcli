@@ -21,6 +21,7 @@ import com.agentcli.lsp.LspServerManager;
 import com.agentcli.lsp.config.LspConfig;
 import com.agentcli.lsp.config.LspConfigLoader;
 import com.agentcli.mcp.McpServerManager;
+import com.agentcli.mcp.McpServerStatus;
 import com.agentcli.mcp.mention.MentionResolver;
 import com.agentcli.skill.SkillRegistry;
 import com.agentcli.skill.SkillStateStore;
@@ -136,9 +137,14 @@ public final class Launcher {
 
         McpServerManager mcpManager = new McpServerManager(toolRegistry, Path.of(projectPath));
         session.setMcpManager(mcpManager);
+        startMcpServers(cli.mcp, mcpManager, err);
 
         if (cli.prompt != null && !cli.prompt.isBlank()) {
-            session.runTurn(cli.prompt, out);
+            try {
+                session.runTurn(cli.prompt, out);
+            } finally {
+                mcpManager.close();
+            }
             return;
         }
 
@@ -166,7 +172,11 @@ public final class Launcher {
         String home = System.getProperty("user.home");
         Path homePath = (home == null || home.isEmpty()) ? null : Paths.get(home);
         session.setMentionResolver(new MentionResolver(Path.of(projectPath), homePath));
-        session.run(input, consoleOut);
+        try {
+            session.run(input, consoleOut);
+        } finally {
+            mcpManager.close();
+        }
     }
 
     /** 在日志框架初始化前桥接环境变量到 JVM 系统属性。 */
@@ -182,6 +192,26 @@ public final class Launcher {
         }
     }
 
+    /**
+     * 按 {@code --mcp} 加载并拉起配置的 server。未开启时不读配置、不启动、零副作用；
+     * 配置读取失败只打印提示并降级，不阻塞 REPL（单个 server 启动失败由 manager 标记为 ERROR）。
+     */
+    static void startMcpServers(boolean enabled, McpServerManager manager, java.io.PrintStream err) {
+        if (!enabled) {
+            return;
+        }
+        try {
+            manager.loadConfiguredServers();
+            manager.startAll();
+            long ready = manager.servers().stream()
+                    .filter(s -> s.status() == McpServerStatus.READY)
+                    .count();
+            err.println("[mcp] 已加载 " + manager.servers().size() + " 个服务器配置，" + ready + " 个就绪");
+        } catch (Exception e) {
+            err.println("[mcp] 配置加载失败，已跳过 MCP 启动: " + e.getMessage());
+        }
+    }
+
     private static void printHelp(java.io.PrintStream out) {
         out.println("AgentCLI " + VERSION);
         out.println("用法: agentcli [选项] [问题...]");
@@ -194,6 +224,7 @@ public final class Launcher {
         out.println("  --project, -C DIR     指定项目根目录（工具沙箱范围）");
         out.println("  --hitl                启动时开启人工审批模式");
         out.println("  --lsp                 启动 LSP 诊断集成（可用 /lsp start 拉起语言服务器）");
+        out.println("  --mcp                 加载并启动 MCP server（~/.agentcli/mcp.json 与项目 .agentcli/mcp.json）");
         out.println();
         out.println("不带参数启动时进入交互式 REPL。");
         InteractiveSession.printSessionHelp(out);

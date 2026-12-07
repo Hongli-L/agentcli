@@ -27,14 +27,27 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class McpServerManager implements AutoCloseable {
+
+    /** 传输层工厂：默认按配置创建 stdio/http；测试可注入内存传输，避免拉起真实子进程。 */
+    @FunctionalInterface
+    public interface TransportFactory {
+        McpTransport create(McpServerConfig config) throws IOException;
+    }
+
     private final ToolRegistry toolRegistry;
     private final Path projectDir;
     private final Map<String, McpServer> servers = new ConcurrentHashMap<>();
+    private final TransportFactory transportFactory;
     private Consumer<String> notificationPrinter;
 
     public McpServerManager(ToolRegistry toolRegistry, Path projectDir) {
+        this(toolRegistry, projectDir, null);
+    }
+
+    public McpServerManager(ToolRegistry toolRegistry, Path projectDir, TransportFactory transportFactory) {
         this.toolRegistry = toolRegistry;
         this.projectDir = projectDir.toAbsolutePath().normalize();
+        this.transportFactory = transportFactory != null ? transportFactory : this::createTransport;
     }
 
     public void loadConfiguredServers() throws IOException {
@@ -115,7 +128,7 @@ public class McpServerManager implements AutoCloseable {
         try {
             McpConfigLoader loader = new McpConfigLoader(projectDir);
             loader.prepare(server.config());
-            McpTransport transport = createTransport(server.config());
+            McpTransport transport = transportFactory.create(server.config());
             // v0.14.0：注入 projectDir 与 NotificationPresenter（通知能力）。
             NotificationPresenter presenter = notificationPrinter != null
                     ? new TerminalNotificationPresenter(notificationPrinter) : null;
