@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Hongli-L/agentcli/actions/workflows/ci.yml/badge.svg)](https://github.com/Hongli-L/agentcli/actions/workflows/ci.yml)
 
-基于 **ReAct** 模式的轻量级命令行 AI Agent。纯 Java 单机应用，单机嵌入式 SQLite，无外部服务依赖，聚焦后端架构设计、并发编程与工程化交付。
+基于 **ReAct** 模式的轻量级命令行 AI Agent。纯 Java 单机应用，单机嵌入式 SQLite，除可选的联网搜索外无外部服务依赖，聚焦后端架构设计、并发编程与工程化交付。
 
 ## 核心能力
 
@@ -14,7 +14,7 @@
 | 多模型抽象 | `LlmClient` 统一接口 + `OpenAiCompatibleClient` 模板基类，支持 GLM / DeepSeek / 通用 OpenAI 兼容网关 |
 | 流式输出 | SSE 流式解析，终端分区渲染 reasoning 与正文 |
 | 对话记忆 | 短期对话历史 + 长期事实记忆 + Token 预算 + LLM 摘要压缩 |
-| 安全围栏 | 路径沙箱、命令黑名单、写文件大小上限、命令超时与输出截断 |
+| 安全围栏 | 路径沙箱、命令白名单（deny-by-default）、写文件大小上限、命令超时与输出截断、覆盖写确认、`.git` 写保护 |
 | 联网搜索 | 多 Provider 抽象（智谱 / SerpAPI / SearXNG），结果截断与异常降级 |
 | 并发任务底座 | `AgentTask` CAS 状态机（PENDING→RUNNING→{DONE\|FAILED\|CANCELLED\|TIMEOUT}）+ 固定线程池 + 单任务/全局双层超时 + `finally` 资源回收 |
 | 三层协作式取消 | ① 协作轮询取消标志 ② `Future.cancel(true)` 线程中断 ③ HTTP 句柄级 `Call.cancel()`，父子令牌级联，`/cancel` 一键收手 |
@@ -114,13 +114,22 @@ java -jar target/agentcli-1.0.0.jar --mcp
 | `/memory search <词>` | 搜索长期记忆 |
 | `/memory delete <id>` | 删除指定记忆 |
 | `/memory clear` | 清空长期记忆 |
+| `/status` | 查看会话上下文画像（模型 / 工具 / 记忆 / token） |
+| `/usage` | 查看累计 token 用量与费用估算 |
+| `/hitl [on\|off\|clear]` | 查看 / 切换 / 重置人工审批 |
+| `/audit [数量]` | 查看最近的 LLM 调用与审批审计记录 |
+| `/skill [list\|show\|on\|off\|reload]` | 查看和管理已加载的 skill |
+| `/lsp [start\|stop\|status\|diagnostics\|config]` | LSP 诊断集成 |
+| `/index [路径]` | 建立 / 重建代码语义索引与类关系图谱 |
+| `/search <自然语言>` | 语义 + 关键词混合检索代码 |
+| `/graph <类名>` | 查看类的继承 / 实现 / 包含 / 调用关系 |
 | `/compact` | 手动压缩对话历史 |
 | `/plan <目标>` | 单 Agent 先规划再分步顺序执行（共享一份对话历史） |
 | `/team <目标>` | 多 Agent 并行协作完成目标并复核结果（各 worker 历史隔离） |
 | `/tasks` | 查看最近一轮编排的任务快照（状态 / 角色 / 耗时 / 错误摘要） |
 | `/cancel [任务ID]` | 取消全部 / 指定编排任务（三层取消同时下手） |
 | `/mcp [status\|logs <名称>]` | 查看 MCP server 状态或 stderr 日志 |
-| `/exit` | 退出 |
+| `/exit` / `/quit` | 退出 |
 
 > `/plan` 与 `/team` 共用同一个 `Planner` 做任务拆解，区别只在执行阶段：`/plan` 由**单个** Agent
 > 顺序跑完全部子任务、上下文连续；`/team` 把子任务分发给**多个隔离的 worker** 并行跑、末尾统一复核。
@@ -144,6 +153,8 @@ java -jar target/agentcli-1.0.0.jar --mcp
 用 `--mcp` 启动后，server 暴露的 tool / resource / prompt 会自动注册到工具表，可直接让模型调用；
 `/mcp status` 查看连接状态与工具数量，`/mcp logs <名称>` 查看 stderr。
 
+> **Windows 注意**：`ProcessBuilder` 不会解析 npm 的 `.cmd` 包装脚本，`command` 需写成 `npx.cmd`（或 `cmd` + `/c npx ...`），否则启动时报 `CreateProcess error=2`。
+
 降级行为：不传 `--mcp` 时不读取配置、不启动任何 server；配置解析失败只打印一行提示并继续进入 REPL；
 单个 server 启动失败标记为 `error` 并记录原因，不影响其他 server 与会话本身。
 
@@ -156,7 +167,8 @@ java -jar target/agentcli-1.0.0.jar --mcp
 | `grep_code` | 代码内容搜索（ripgrep 优先，Java 回退） |
 | `execute_command` | 执行 shell 命令（带安全策略） |
 | `create_project` | 创建项目脚手架 |
-| `web_search` | 联网搜索（多 Provider + 降级） |
+| `web_search` / `web_fetch` | 联网搜索与网页抓取（多 Provider + 降级） |
+| `rag_search` | 语义 + 关键词混合检索代码 |
 | `save_memory` | 保存用户明确要求的长期事实 |
 
 ## 技术栈
@@ -187,7 +199,7 @@ mvn clean package -DskipTests=false -DforkCount=0 "-Dtest=!LspClientTest,!LspInt
 
 测试基线（当前 HEAD）：112 个测试类、688 个 `@Test`；确定性门禁执行 671 项，全部通过（失败 0、错误 0、跳过 0），排除 17 个依赖本机 LSP 环境或真实 embedding API 的用例。数字以 `target/surefire-reports/TEST-*.xml` 为准。
 
-## 目录结构
+## 目录结构（节选）
 
 ```
 src/main/java/com/agentcli/
