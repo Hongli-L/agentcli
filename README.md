@@ -1,6 +1,9 @@
 # AgentCLI
 
 [![CI](https://github.com/Hongli-L/agentcli/actions/workflows/ci.yml/badge.svg)](https://github.com/Hongli-L/agentcli/actions/workflows/ci.yml)
+[![Java 17](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Hongli-L/agentcli)](https://github.com/Hongli-L/agentcli/releases)
 
 基于 **ReAct** 模式的轻量级命令行 AI Agent。纯 Java 单机应用，单机嵌入式 SQLite，除可选的联网搜索外无外部服务依赖，聚焦后端架构设计、并发编程与工程化交付。
 
@@ -151,6 +154,7 @@ java -jar target/agentcli-1.0.0.jar --mcp
 ```
 
 用 `--mcp` 启动后，server 暴露的 tool / resource / prompt 会自动注册到工具表，可直接让模型调用；
+resource 与 prompt 以虚拟工具 `list_resources` / `read_resource` / `get_prompt` 暴露，统一命名为 `mcp__<server>__<tool>`。
 `/mcp status` 查看连接状态与工具数量，`/mcp logs <名称>` 查看 stderr。
 
 > **Windows 注意**：`ProcessBuilder` 不会解析 npm 的 `.cmd` 包装脚本，`command` 需写成 `npx.cmd`（或 `cmd` + `/c npx ...`），否则启动时报 `CreateProcess error=2`。
